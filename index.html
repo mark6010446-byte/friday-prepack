@@ -106,6 +106,9 @@ function change(i,d){
   save(); render();
 }
 function render(){
+  items.sort(function(a,b){
+  return a.name.localeCompare(b.name,"zh-Hant") || a.q-b.q;
+});
   var body=document.getElementById("tbody");
   if(!items.length){
     body.innerHTML='<tr><td colspan="5" class="empty">還沒有紀錄。先輸入例如「Mepem、3」。</td></tr>';
