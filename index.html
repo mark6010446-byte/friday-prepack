@@ -6,167 +6,1156 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>星期五預包助手</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f5f7fa;color:#1f2937;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif}
-main{max-width:760px;margin:auto;padding:18px 14px 40px}
-h1{font-size:25px;margin:0 0 4px}.desc{color:#64748b;font-size:14px;margin-bottom:16px}
-.card{background:#fff;border:1px solid #dbe2ea;border-radius:16px;padding:15px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
-.grid{display:grid;grid-template-columns:1fr 110px 105px;gap:9px}
-input{width:100%;font-size:18px;padding:13px;border:1px solid #cbd5e1;border-radius:11px;outline:0}
-input:focus{border-color:#1769aa;box-shadow:0 0 0 3px #1769aa22}
-button{border:0;border-radius:11px;padding:12px 14px;font-size:17px;font-weight:800;background:#1769aa;color:#fff}
-button:active{transform:scale(.97)}
-.small{font-size:13px;color:#64748b;margin-top:8px}
-table{width:100%;border-collapse:collapse}
-th{font-size:13px;color:#64748b;text-align:center;padding:9px 4px}
-td{text-align:center;border-top:1px solid #edf0f3;padding:11px 4px}
-td:first-child{text-align:left;font-weight:800}
-.badge{display:inline-block;background:#eef6fc;color:#1769aa;font-weight:900;border-radius:8px;padding:4px 7px}
-.counter{display:flex;justify-content:center;align-items:center;gap:7px}
-.counter button{width:42px;height:42px;padding:0;font-size:24px}
-.counter .minus{background:#e9eef3;color:#334155}
-.actions{display:flex;gap:7px;justify-content:flex-end;margin-bottom:8px}
-.secondary{background:#e9eef3;color:#334155}
-.danger{background:#fff;color:#b42318;border:1px solid #efb5af}
-.empty{text-align:center;color:#94a3b8;padding:28px 5px}
-.total{font-weight:900}
-@media(max-width:600px){.grid{grid-template-columns:1fr 90px}.grid button{grid-column:1/-1}th:nth-child(2),td:nth-child(2){display:none}}
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  background:#f5f7fa;
+  color:#1f2937;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;
+}
+
+main{
+  max-width:760px;
+  margin:auto;
+  padding:18px 14px 40px;
+}
+
+h1{
+  font-size:25px;
+  margin:0 0 4px;
+}
+
+.desc{
+  color:#64748b;
+  font-size:14px;
+  margin-bottom:16px;
+}
+
+.card{
+  background:#fff;
+  border:1px solid #dbe2ea;
+  border-radius:16px;
+  padding:15px;
+  margin-bottom:14px;
+  box-shadow:0 2px 8px rgba(0,0,0,.04);
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:1fr 110px 105px;
+  gap:9px;
+}
+
+input{
+  width:100%;
+  font-size:18px;
+  padding:13px;
+  border:1px solid #cbd5e1;
+  border-radius:11px;
+  outline:0;
+}
+
+input:focus{
+  border-color:#1769aa;
+  box-shadow:0 0 0 3px #1769aa22;
+}
+
+button{
+  border:0;
+  border-radius:11px;
+  padding:12px 14px;
+  font-size:17px;
+  font-weight:800;
+  background:#1769aa;
+  color:#fff;
+  cursor:pointer;
+}
+
+button:active{
+  transform:scale(.97);
+}
+
+.small{
+  font-size:13px;
+  color:#64748b;
+  margin-top:8px;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+
+th{
+  font-size:13px;
+  color:#64748b;
+  text-align:center;
+  padding:9px 4px;
+}
+
+td{
+  text-align:center;
+  border-top:1px solid #edf0f3;
+  padding:11px 4px;
+}
+
+td:first-child{
+  text-align:left;
+  font-weight:800;
+}
+
+.badge{
+  display:inline-block;
+  background:#eef6fc;
+  color:#1769aa;
+  font-weight:900;
+  border-radius:8px;
+  padding:4px 7px;
+}
+
+.counter{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:7px;
+}
+
+.counter button{
+  width:42px;
+  height:42px;
+  padding:0;
+  font-size:24px;
+}
+
+.counter .minus{
+  background:#e9eef3;
+  color:#334155;
+}
+
+.actions{
+  display:flex;
+  gap:7px;
+  justify-content:flex-end;
+  margin-bottom:8px;
+}
+
+.secondary{
+  background:#e9eef3;
+  color:#334155;
+}
+
+.danger{
+  background:#fff;
+  color:#b42318;
+  border:1px solid #efb5af;
+}
+
+.empty{
+  text-align:center;
+  color:#94a3b8;
+  padding:28px 5px;
+}
+
+.total{
+  font-weight:900;
+  font-size:17px;
+}
+
+/* 每個藥品的合計列 */
+.group-total td{
+  font-weight:900;
+  background:#f8fafc;
+  border-top:3px solid #94a3b8;
+}
+
+.group-total .total{
+  font-size:19px;
+}
+
+/* 不同藥品之間的粗線 */
+.group-end td{
+  border-bottom:3px solid #94a3b8;
+  padding:0;
+  height:3px;
+}
+
+/* 合計文字 */
+.group-total td:first-child{
+  color:#334155;
+}
+
+/* 手機版 */
+@media(max-width:600px){
+
+  .grid{
+    grid-template-columns:1fr 90px;
+  }
+
+  .grid button{
+    grid-column:1/-1;
+  }
+
+  th:nth-child(2),
+  td:nth-child(2){
+    display:none;
+  }
+
+  th,
+  td{
+    padding:9px 3px;
+    font-size:14px;
+  }
+
+  .counter button{
+    width:38px;
+    height:38px;
+  }
+
+}
 </style>
 </head>
+
+
 <body>
+
 <main>
+
 <h1>星期五預包助手</h1>
-<div class="desc">星期四快速記錄：輸入「藥品＋星期四單次用量」。相同品項直接按 ＋1 包。星期五每包自動 ×3。</div>
+
+<div class="desc">
+星期四快速記錄：輸入「藥品＋星期四單次用量」。
+相同品項直接按 ＋1 包。星期五每包自動 ×3。
+</div>
+
+
+<!-- 輸入區 -->
 
 <section class="card">
+
 <div class="grid">
-<input id="drug" placeholder="藥品，例如 Mepem" autocomplete="off">
-<input id="thu" type="number" min="1" step="1" inputmode="numeric" placeholder="3">
-<button id="addBtn" type="button">新增 1 包</button>
+
+<input
+  id="drug"
+  placeholder="藥品，例如 Mepem"
+  autocomplete="off"
+>
+
+<input
+  id="thu"
+  type="number"
+  min="1"
+  step="1"
+  inputmode="numeric"
+  placeholder="3"
+>
+
+<button
+  id="addBtn"
+  type="button"
+>
+新增 1 包
+</button>
+
 </div>
-<div class="small">第一次遇到：輸入藥名與星期四用量。之後遇到同樣「藥品＋用量」，直接按下面的 ＋。</div>
+
+<div class="small">
+第一次遇到：輸入藥名與星期四用量。
+之後遇到同樣「藥品＋用量」，直接按下面的 ＋。
+</div>
+
 </section>
 
+
+<!-- 清單 -->
+
 <section class="card">
+
 <div class="actions">
-<button id="copyBtn" class="secondary" type="button">複製清單</button>
-<button id="clearBtn" class="danger" type="button">清空今天</button>
+
+<button
+  id="copyBtn"
+  class="secondary"
+  type="button"
+>
+複製清單
+</button>
+
+<button
+  id="clearBtn"
+  class="danger"
+  type="button"
+>
+清空今天
+</button>
+
 </div>
+
+
 <table>
-<thead><tr><th>藥品</th><th>週四用量</th><th>週五每包</th><th>要做幾包</th><th>星期五總數</th></tr></thead>
+
+<thead>
+
+<tr>
+<th>藥品</th>
+<th>週四用量</th>
+<th>週五每包</th>
+<th>要做幾包</th>
+<th>星期五總數</th>
+</tr>
+
+</thead>
+
 <tbody id="tbody"></tbody>
+
 </table>
+
 </section>
+
 </main>
 
+
 <script>
+
 (function(){
+
 "use strict";
+
+
+/* =========================
+   資料儲存
+========================= */
+
 var STORAGE="friday_prepack_assistant_2026";
+
 var items=[];
 
+
+/* =========================
+   讀取資料
+========================= */
+
 function load(){
+
   try{
+
     var raw=window.localStorage.getItem(STORAGE);
-    if(raw){ items=JSON.parse(raw); }
-    if(!Array.isArray(items)){ items=[]; }
-  }catch(e){ items=[]; }
-}
-function save(){
-  try{ window.localStorage.setItem(STORAGE,JSON.stringify(items)); }catch(e){}
-}
-function cleanName(s){ return String(s||"").trim().replace(/\s+/g," "); }
-function same(a,b){ return a.toLowerCase()===b.toLowerCase(); }
-function esc(s){
-  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-}
-function add(){
-  var name=cleanName(document.getElementById("drug").value);
-  var q=Number(document.getElementById("thu").value);
-  if(!name || !Number.isInteger(q) || q<=0){
-    alert("請輸入藥品名稱與星期四單次用量。");
-    return;
-  }
-  var found=null;
-  for(var i=0;i<items.length;i++){
-    if(same(items[i].name,name) && items[i].q===q){found=items[i];break;}
-  }
-  if(found){found.packs+=1;}
-  else{items.push({name:name,q:q,packs:1});}
-  save(); render();
-  document.getElementById("drug").value="";
-  document.getElementById("thu").value="";
-  document.getElementById("drug").focus();
-}
-function change(i,d){
-  if(!items[i]) return;
-  items[i].packs+=d;
-  if(items[i].packs<=0){items.splice(i,1);}
-  save(); render();
-}
-function render(){
-  items.sort(function(a,b){
-  return a.name.localeCompare(b.name,"zh-Hant") || a.q-b.q;
-});
-  var body=document.getElementById("tbody");
-  if(!items.length){
-    body.innerHTML='<tr><td colspan="5" class="empty">還沒有紀錄。先輸入例如「Mepem、3」。</td></tr>';
-    return;
-  }
-  var html="";
-  for(var i=0;i<items.length;i++){
-    var x=items[i], fri=x.q*3, total=fri*x.packs;
-    html+='<tr>';
-    html+='<td>'+esc(x.name)+'</td>';
-    html+='<td>'+x.q+'</td>';
-    html+='<td><span class="badge">'+fri+'</span></td>';
-    html+='<td><div class="counter">';
-    html+='<button type="button" class="minus" data-i="'+i+'" data-d="-1">−</button>';
-    html+='<b>'+x.packs+'</b>';
-    html+='<button type="button" data-i="'+i+'" data-d="1">＋</button>';
-    html+='</div></td>';
-    html+='<td class="total">'+total+'</td>';
-    html+='</tr>';
-  }
-  body.innerHTML=html;
-}
-function copyList(){
-  var lines=["【星期五預包清單】"];
-  if(!items.length){lines.push("目前沒有紀錄。");}
-  else{
-    for(var i=0;i<items.length;i++){
-      var x=items[i], fri=x.q*3;
-      lines.push(x.name+"｜"+fri+" 顆/包｜"+x.packs+" 包｜共 "+(fri*x.packs)+" 顆");
+
+    if(raw){
+      items=JSON.parse(raw);
     }
+
+    if(!Array.isArray(items)){
+      items=[];
+    }
+
+  }catch(e){
+
+    items=[];
+
   }
-  var text=lines.join("\n");
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(function(){alert("已複製星期五清單。");})
-    .catch(function(){window.prompt("請複製以下清單：",text);});
-  }else{window.prompt("請複製以下清單：",text);}
+
 }
 
-document.getElementById("addBtn").addEventListener("click",add);
-document.getElementById("tbody").addEventListener("click",function(e){
-  var b=e.target.closest("button");
-  if(!b) return;
-  change(Number(b.getAttribute("data-i")),Number(b.getAttribute("data-d")));
-});
-document.getElementById("drug").addEventListener("keydown",function(e){
-  if(e.key==="Enter"){document.getElementById("thu").focus();}
-});
-document.getElementById("thu").addEventListener("keydown",function(e){
-  if(e.key==="Enter"){add();}
-});
-document.getElementById("copyBtn").addEventListener("click",copyList);
-document.getElementById("clearBtn").addEventListener("click",function(){
-  if(confirm("確定清空今天全部紀錄嗎？")){
-    items=[];save();render();
+
+/* =========================
+   儲存資料
+========================= */
+
+function save(){
+
+  try{
+
+    window.localStorage.setItem(
+      STORAGE,
+      JSON.stringify(items)
+    );
+
+  }catch(e){}
+
+}
+
+
+/* =========================
+   整理藥品名稱
+========================= */
+
+function cleanName(s){
+
+  return String(s || "")
+    .trim()
+    .replace(/\s+/g," ");
+
+}
+
+
+/* =========================
+   比較藥品名稱
+========================= */
+
+function same(a,b){
+
+  return a.toLowerCase() === b.toLowerCase();
+
+}
+
+
+/* =========================
+   HTML 防護
+========================= */
+
+function esc(s){
+
+  return String(s)
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;");
+
+}
+
+
+/* =========================
+   新增一包
+========================= */
+
+function add(){
+
+  var name=cleanName(
+    document.getElementById("drug").value
+  );
+
+  var q=Number(
+    document.getElementById("thu").value
+  );
+
+
+  if(
+    !name ||
+    !Number.isInteger(q) ||
+    q<=0
+  ){
+
+    alert("請輸入藥品名稱與星期四單次用量。");
+
+    return;
+
   }
-});
-load();render();
+
+
+  var found=null;
+
+
+  /*
+    相同：
+    藥品名稱 + 星期四用量
+
+    就直接累加一包
+  */
+
+  for(
+    var i=0;
+    i<items.length;
+    i++
+  ){
+
+    if(
+      same(items[i].name,name) &&
+      items[i].q===q
+    ){
+
+      found=items[i];
+
+      break;
+
+    }
+
+  }
+
+
+  if(found){
+
+    found.packs+=1;
+
+  }else{
+
+    items.push({
+
+      name:name,
+
+      q:q,
+
+      packs:1
+
+    });
+
+  }
+
+
+  save();
+
+  render();
+
+
+  /*
+    清空輸入框
+  */
+
+  document.getElementById("drug").value="";
+
+  document.getElementById("thu").value="";
+
+  document.getElementById("drug").focus();
+
+}
+
+
+/* =========================
+   增加 / 減少包數
+========================= */
+
+function change(i,d){
+
+  if(!items[i]){
+
+    return;
+
+  }
+
+
+  items[i].packs+=d;
+
+
+  /*
+    如果減到 0
+    就把這個品項刪掉
+  */
+
+  if(items[i].packs<=0){
+
+    items.splice(i,1);
+
+  }
+
+
+  save();
+
+  render();
+
+}
+
+
+/* =========================
+   顯示清單
+========================= */
+
+function render(){
+
+
+  /*
+    排序：
+
+    ① 同品項放一起
+
+    ② 同品項不同用量
+       由小到大
+  */
+
+  items.sort(function(a,b){
+
+    return (
+      a.name.localeCompare(
+        b.name,
+        "zh-Hant"
+      )
+      ||
+      a.q-b.q
+    );
+
+  });
+
+
+  var body=
+    document.getElementById("tbody");
+
+
+  /*
+    沒有資料
+  */
+
+  if(!items.length){
+
+    body.innerHTML=
+      '<tr>' +
+      '<td colspan="5" class="empty">' +
+      '還沒有紀錄。先輸入例如「Mepem、3」。' +
+      '</td>' +
+      '</tr>';
+
+    return;
+
+  }
+
+
+  var html="";
+
+
+  /*
+    目前正在處理哪一個藥品
+  */
+
+  var currentName="";
+
+
+  /*
+    該藥品總包數
+  */
+
+  var groupPacks=0;
+
+
+  /*
+    該藥品星期五總顆數
+  */
+
+  var groupTotal=0;
+
+
+  /*
+    一列一列處理
+  */
+
+  for(
+    var i=0;
+    i<items.length;
+    i++
+  ){
+
+    var x=items[i];
+
+
+    /*
+      星期五每包數量
+      = 星期四單次用量 × 3
+    */
+
+    var fri=x.q*3;
+
+
+    /*
+      這一種預包總共幾顆
+    */
+
+    var total=fri*x.packs;
+
+
+    /*
+      如果進入新的藥品
+
+      先把上一個藥品的合計列印出來
+    */
+
+    if(
+      currentName!=="" &&
+      currentName!==x.name
+    ){
+
+      html+=
+        '<tr class="group-total">' +
+
+        '<td>' +
+        esc(currentName) +
+        ' 合計' +
+        '</td>' +
+
+        '<td></td>' +
+
+        '<td></td>' +
+
+        '<td>' +
+        groupPacks +
+        '包' +
+        '</td>' +
+
+        '<td class="total">' +
+        groupTotal +
+        ' 顆' +
+        '</td>' +
+
+        '</tr>';
+
+
+      /*
+        藥品之間的粗線
+      */
+
+      html+=
+        '<tr class="group-end">' +
+        '<td colspan="5"></td>' +
+        '</tr>';
+
+
+      /*
+        開始新的藥品群組
+      */
+
+      groupPacks=0;
+
+      groupTotal=0;
+
+    }
+
+
+    currentName=x.name;
+
+
+    /*
+      累計這個藥品
+    */
+
+    groupPacks+=x.packs;
+
+    groupTotal+=total;
+
+
+    /*
+      一般品項列
+    */
+
+    html+=
+      '<tr>';
+
+
+    /*
+      藥品名稱
+    */
+
+    html+=
+      '<td>' +
+      esc(x.name) +
+      '</td>';
+
+
+    /*
+      星期四用量
+    */
+
+    html+=
+      '<td>' +
+      x.q +
+      '</td>';
+
+
+    /*
+      星期五每包
+    */
+
+    html+=
+      '<td>' +
+      '<span class="badge">' +
+      fri +
+      '</span>' +
+      '</td>';
+
+
+    /*
+      包數 + / -
+    */
+
+    html+=
+      '<td>' +
+
+      '<div class="counter">' +
+
+      '<button ' +
+      'type="button" ' +
+      'class="minus" ' +
+      'data-i="' +
+      i +
+      '" ' +
+      'data-d="-1">' +
+      '−' +
+      '</button>' +
+
+      '<b>' +
+      x.packs +
+      '</b>' +
+
+      '<button ' +
+      'type="button" ' +
+      'data-i="' +
+      i +
+      '" ' +
+      'data-d="1">' +
+      '＋' +
+      '</button>' +
+
+      '</div>' +
+
+      '</td>';
+
+
+    /*
+      星期五總數
+    */
+
+    html+=
+      '<td class="total">' +
+      total +
+      '</td>';
+
+
+    html+=
+      '</tr>';
+
+  }
+
+
+  /*
+    最後一個藥品的合計
+  */
+
+  html+=
+    '<tr class="group-total">' +
+
+    '<td>' +
+    esc(currentName) +
+    ' 合計' +
+    '</td>' +
+
+    '<td></td>' +
+
+    '<td></td>' +
+
+    '<td>' +
+    groupPacks +
+    '包' +
+    '</td>' +
+
+    '<td class="total">' +
+    groupTotal +
+    ' 顆' +
+    '</td>' +
+
+    '</tr>';
+
+
+  body.innerHTML=html;
+
+}
+
+
+/* =========================
+   複製星期五清單
+========================= */
+
+function copyList(){
+
+  var lines=[
+    "【星期五預包清單】"
+  ];
+
+
+  if(!items.length){
+
+    lines.push(
+      "目前沒有紀錄。"
+    );
+
+  }else{
+
+
+    /*
+      先排序
+    */
+
+    items.sort(function(a,b){
+
+      return (
+        a.name.localeCompare(
+          b.name,
+          "zh-Hant"
+        )
+        ||
+        a.q-b.q
+      );
+
+    });
+
+
+    var currentName="";
+
+    var groupPacks=0;
+
+    var groupTotal=0;
+
+
+    for(
+      var i=0;
+      i<items.length;
+      i++
+    ){
+
+      var x=items[i];
+
+      var fri=x.q*3;
+
+      var total=fri*x.packs;
+
+
+      /*
+        換藥品時
+        先寫上一個藥品合計
+      */
+
+      if(
+        currentName!=="" &&
+        currentName!==x.name
+      ){
+
+        lines.push(
+          currentName +
+          " 合計｜" +
+          groupPacks +
+          "包｜共 " +
+          groupTotal +
+          " 顆"
+        );
+
+        groupPacks=0;
+
+        groupTotal=0;
+
+      }
+
+
+      currentName=x.name;
+
+      groupPacks+=x.packs;
+
+      groupTotal+=total;
+
+
+      lines.push(
+        x.name +
+        "｜" +
+        fri +
+        " 顆/包｜" +
+        x.packs +
+        " 包｜共 " +
+        total +
+        " 顆"
+      );
+
+    }
+
+
+    /*
+      最後一個藥品合計
+    */
+
+    lines.push(
+      currentName +
+      " 合計｜" +
+      groupPacks +
+      "包｜共 " +
+      groupTotal +
+      " 顆"
+    );
+
+  }
+
+
+  var text=lines.join("\n");
+
+
+  /*
+    複製到剪貼簿
+  */
+
+  if(
+    navigator.clipboard &&
+    navigator.clipboard.writeText
+  ){
+
+    navigator.clipboard
+      .writeText(text)
+      .then(function(){
+
+        alert(
+          "已複製星期五清單。"
+        );
+
+      })
+      .catch(function(){
+
+        window.prompt(
+          "請複製以下清單：",
+          text
+        );
+
+      });
+
+  }else{
+
+    window.prompt(
+      "請複製以下清單：",
+      text
+    );
+
+  }
+
+}
+
+
+/* =========================
+   按鈕事件
+========================= */
+
+document
+  .getElementById("addBtn")
+  .addEventListener(
+    "click",
+    add
+  );
+
+
+/*
+  ＋ / − 按鈕
+*/
+
+document
+  .getElementById("tbody")
+  .addEventListener(
+    "click",
+    function(e){
+
+      var b=
+        e.target.closest("button");
+
+
+      if(!b){
+
+        return;
+
+      }
+
+
+      change(
+
+        Number(
+          b.getAttribute("data-i")
+        ),
+
+        Number(
+          b.getAttribute("data-d")
+        )
+
+      );
+
+    }
+  );
+
+
+/*
+  藥品名稱按 Enter
+  → 跳到用量
+*/
+
+document
+  .getElementById("drug")
+  .addEventListener(
+    "keydown",
+    function(e){
+
+      if(e.key==="Enter"){
+
+        document
+          .getElementById("thu")
+          .focus();
+
+      }
+
+    }
+  );
+
+
+/*
+  用量按 Enter
+  → 直接新增
+*/
+
+document
+  .getElementById("thu")
+  .addEventListener(
+    "keydown",
+    function(e){
+
+      if(e.key==="Enter"){
+
+        add();
+
+      }
+
+    }
+  );
+
+
+/*
+  複製
+*/
+
+document
+  .getElementById("copyBtn")
+  .addEventListener(
+    "click",
+    copyList
+  );
+
+
+/*
+  清空今天
+*/
+
+document
+  .getElementById("clearBtn")
+  .addEventListener(
+    "click",
+    function(){
+
+      if(
+        confirm(
+          "確定清空今天全部紀錄嗎？"
+        )
+      ){
+
+        items=[];
+
+        save();
+
+        render();
+
+      }
+
+    }
+  );
+
+
+/*
+  啟動
+*/
+
+load();
+
+render();
+
+
 })();
 </script>
+
 </body>
 </html>
