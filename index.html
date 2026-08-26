@@ -166,27 +166,41 @@ td:first-child{
   font-size:17px;
 }
 
-/* 每個藥品的合計列 */
-.group-total td{
-  font-weight:900;
-  background:#f8fafc;
-  border-top:3px solid #94a3b8;
-}
-
-.group-total .total{
-  font-size:19px;
-}
-
-/* 不同藥品之間的粗線 */
+/* 不同品項之間的粗線 */
 .group-end td{
   border-bottom:3px solid #94a3b8;
   padding:0;
   height:3px;
 }
 
-/* 合計文字 */
-.group-total td:first-child{
-  color:#334155;
+/* 下方總整理 */
+.summary-title{
+  font-size:20px;
+  font-weight:900;
+  margin-bottom:12px;
+}
+
+.summary-table th{
+  background:#f8fafc;
+}
+
+.summary-table td{
+  font-weight:800;
+}
+
+.summary-number{
+  font-size:19px;
+  font-weight:900;
+}
+
+.summary-total{
+  margin-top:12px;
+  padding:13px;
+  background:#eef6fc;
+  border-radius:10px;
+  font-weight:900;
+  text-align:center;
+  color:#1769aa;
 }
 
 /* 手機版 */
@@ -233,7 +247,9 @@ td:first-child{
 </div>
 
 
-<!-- 輸入區 -->
+<!-- =========================
+     輸入
+========================= -->
 
 <section class="card">
 
@@ -271,7 +287,9 @@ td:first-child{
 </section>
 
 
-<!-- 清單 -->
+<!-- =========================
+     預包明細
+========================= -->
 
 <section class="card">
 
@@ -316,6 +334,40 @@ td:first-child{
 
 </section>
 
+
+<!-- =========================
+     星期五總整理
+========================= -->
+
+<section class="card">
+
+<div class="summary-title">
+星期五總整理
+</div>
+
+<table class="summary-table">
+
+<thead>
+
+<tr>
+<th>藥品</th>
+<th>星期五總顆數</th>
+</tr>
+
+</thead>
+
+<tbody id="summaryBody"></tbody>
+
+</table>
+
+<div
+  id="grandTotal"
+  class="summary-total"
+></div>
+
+</section>
+
+
 </main>
 
 
@@ -327,7 +379,7 @@ td:first-child{
 
 
 /* =========================
-   資料儲存
+   儲存設定
 ========================= */
 
 var STORAGE="friday_prepack_assistant_2026";
@@ -336,21 +388,26 @@ var items=[];
 
 
 /* =========================
-   讀取資料
+   讀取
 ========================= */
 
 function load(){
 
   try{
 
-    var raw=window.localStorage.getItem(STORAGE);
+    var raw=
+      window.localStorage.getItem(STORAGE);
 
     if(raw){
+
       items=JSON.parse(raw);
+
     }
 
     if(!Array.isArray(items)){
+
       items=[];
+
     }
 
   }catch(e){
@@ -363,7 +420,7 @@ function load(){
 
 
 /* =========================
-   儲存資料
+   儲存
 ========================= */
 
 function save(){
@@ -381,7 +438,7 @@ function save(){
 
 
 /* =========================
-   整理藥品名稱
+   藥品名稱整理
 ========================= */
 
 function cleanName(s){
@@ -394,12 +451,12 @@ function cleanName(s){
 
 
 /* =========================
-   比較藥品名稱
+   判斷是否同藥品
 ========================= */
 
 function same(a,b){
 
-  return a.toLowerCase() === b.toLowerCase();
+  return a.toLowerCase()===b.toLowerCase();
 
 }
 
@@ -425,13 +482,15 @@ function esc(s){
 
 function add(){
 
-  var name=cleanName(
-    document.getElementById("drug").value
-  );
+  var name=
+    cleanName(
+      document.getElementById("drug").value
+    );
 
-  var q=Number(
-    document.getElementById("thu").value
-  );
+  var q=
+    Number(
+      document.getElementById("thu").value
+    );
 
 
   if(
@@ -440,7 +499,9 @@ function add(){
     q<=0
   ){
 
-    alert("請輸入藥品名稱與星期四單次用量。");
+    alert(
+      "請輸入藥品名稱與星期四單次用量。"
+    );
 
     return;
 
@@ -451,10 +512,8 @@ function add(){
 
 
   /*
-    相同：
-    藥品名稱 + 星期四用量
-
-    就直接累加一包
+    相同藥品 + 相同星期四用量
+    → 自動累加一包
   */
 
   for(
@@ -501,10 +560,6 @@ function add(){
   render();
 
 
-  /*
-    清空輸入框
-  */
-
   document.getElementById("drug").value="";
 
   document.getElementById("thu").value="";
@@ -515,7 +570,7 @@ function add(){
 
 
 /* =========================
-   增加 / 減少包數
+   ＋ / −
 ========================= */
 
 function change(i,d){
@@ -531,8 +586,8 @@ function change(i,d){
 
 
   /*
-    如果減到 0
-    就把這個品項刪掉
+    包數降到 0
+    → 刪除該列
   */
 
   if(items[i].packs<=0){
@@ -550,24 +605,23 @@ function change(i,d){
 
 
 /* =========================
-   顯示清單
+   排序
 ========================= */
 
-function render(){
-
-
-  /*
-    排序：
-
-    ① 同品項放一起
-
-    ② 同品項不同用量
-       由小到大
-  */
+function sortItems(){
 
   items.sort(function(a,b){
 
-    return (
+    /*
+      第一層：
+      同品項集中
+
+      第二層：
+      同品項不同用量
+      由小到大
+    */
+
+    return(
       a.name.localeCompare(
         b.name,
         "zh-Hant"
@@ -578,14 +632,29 @@ function render(){
 
   });
 
+}
+
+
+/* =========================
+   主畫面
+========================= */
+
+function render(){
+
+  sortItems();
+
 
   var body=
     document.getElementById("tbody");
 
+  var summaryBody=
+    document.getElementById("summaryBody");
 
-  /*
-    沒有資料
-  */
+  var grandTotal=
+    document.getElementById("grandTotal");
+
+
+  /* 沒有資料 */
 
   if(!items.length){
 
@@ -596,38 +665,30 @@ function render(){
       '</td>' +
       '</tr>';
 
+
+    summaryBody.innerHTML=
+      '<tr>' +
+      '<td colspan="2" class="empty">' +
+      '尚無星期五預包資料。' +
+      '</td>' +
+      '</tr>';
+
+
+    grandTotal.innerHTML="";
+
     return;
 
   }
 
 
+  /* =========================
+     上方明細
+  ========================= */
+
   var html="";
-
-
-  /*
-    目前正在處理哪一個藥品
-  */
 
   var currentName="";
 
-
-  /*
-    該藥品總包數
-  */
-
-  var groupPacks=0;
-
-
-  /*
-    該藥品星期五總顆數
-  */
-
-  var groupTotal=0;
-
-
-  /*
-    一列一列處理
-  */
 
   for(
     var i=0;
@@ -637,26 +698,14 @@ function render(){
 
     var x=items[i];
 
-
-    /*
-      星期五每包數量
-      = 星期四單次用量 × 3
-    */
-
     var fri=x.q*3;
-
-
-    /*
-      這一種預包總共幾顆
-    */
 
     var total=fri*x.packs;
 
 
     /*
-      如果進入新的藥品
-
-      先把上一個藥品的合計列印出來
+      換到不同藥品
+      → 畫粗線
     */
 
     if(
@@ -665,47 +714,9 @@ function render(){
     ){
 
       html+=
-        '<tr class="group-total">' +
-
-        '<td>' +
-        esc(currentName) +
-        ' 合計' +
-        '</td>' +
-
-        '<td></td>' +
-
-        '<td></td>' +
-
-        '<td>' +
-        groupPacks +
-        '包' +
-        '</td>' +
-
-        '<td class="total">' +
-        groupTotal +
-        ' 顆' +
-        '</td>' +
-
-        '</tr>';
-
-
-      /*
-        藥品之間的粗線
-      */
-
-      html+=
         '<tr class="group-end">' +
         '<td colspan="5"></td>' +
         '</tr>';
-
-
-      /*
-        開始新的藥品群組
-      */
-
-      groupPacks=0;
-
-      groupTotal=0;
 
     }
 
@@ -713,26 +724,10 @@ function render(){
     currentName=x.name;
 
 
-    /*
-      累計這個藥品
-    */
-
-    groupPacks+=x.packs;
-
-    groupTotal+=total;
+    html+='<tr>';
 
 
-    /*
-      一般品項列
-    */
-
-    html+=
-      '<tr>';
-
-
-    /*
-      藥品名稱
-    */
+    /* 藥品 */
 
     html+=
       '<td>' +
@@ -740,9 +735,7 @@ function render(){
       '</td>';
 
 
-    /*
-      星期四用量
-    */
+    /* 星期四用量 */
 
     html+=
       '<td>' +
@@ -750,9 +743,7 @@ function render(){
       '</td>';
 
 
-    /*
-      星期五每包
-    */
+    /* 星期五每包 */
 
     html+=
       '<td>' +
@@ -762,9 +753,7 @@ function render(){
       '</td>';
 
 
-    /*
-      包數 + / -
-    */
+    /* 包數 */
 
     html+=
       '<td>' +
@@ -799,9 +788,7 @@ function render(){
       '</td>';
 
 
-    /*
-      星期五總數
-    */
+    /* 星期五總數 */
 
     html+=
       '<td class="total">' +
@@ -809,51 +796,141 @@ function render(){
       '</td>';
 
 
-    html+=
-      '</tr>';
+    html+='</tr>';
 
   }
 
 
+  body.innerHTML=html;
+
+
+  /* =========================
+     下方總整理
+  ========================= */
+
+  var summary=[];
+
+
   /*
-    最後一個藥品的合計
+    把相同藥品的所有用量合併
   */
 
-  html+=
-    '<tr class="group-total">' +
+  for(
+    var j=0;
+    j<items.length;
+    j++
+  ){
 
-    '<td>' +
-    esc(currentName) +
-    ' 合計' +
-    '</td>' +
+    var item=items[j];
 
-    '<td></td>' +
+    var friQty=item.q*3;
 
-    '<td></td>' +
-
-    '<td>' +
-    groupPacks +
-    '包' +
-    '</td>' +
-
-    '<td class="total">' +
-    groupTotal +
-    ' 顆' +
-    '</td>' +
-
-    '</tr>';
+    var itemTotal=
+      friQty*item.packs;
 
 
-  body.innerHTML=html;
+    var existing=null;
+
+
+    for(
+      var k=0;
+      k<summary.length;
+      k++
+    ){
+
+      if(
+        same(
+          summary[k].name,
+          item.name
+        )
+      ){
+
+        existing=summary[k];
+
+        break;
+
+      }
+
+    }
+
+
+    if(existing){
+
+      existing.total+=itemTotal;
+
+    }else{
+
+      summary.push({
+
+        name:item.name,
+
+        total:itemTotal
+
+      });
+
+    }
+
+  }
+
+
+  var summaryHtml="";
+
+  var allTotal=0;
+
+
+  for(
+    var s=0;
+    s<summary.length;
+    s++
+  ){
+
+    var g=summary[s];
+
+
+    summaryHtml+=
+      '<tr>' +
+
+      '<td>' +
+      esc(g.name) +
+      '</td>' +
+
+      '<td class="summary-number">' +
+      g.total +
+      ' 顆' +
+      '</td>' +
+
+      '</tr>';
+
+
+    allTotal+=g.total;
+
+  }
+
+
+  summaryBody.innerHTML=
+    summaryHtml;
+
+
+  /*
+    全部藥品總顆數
+  */
+
+  grandTotal.innerHTML=
+    "全部藥品合計：" +
+    allTotal +
+    " 顆";
 
 }
 
 
 /* =========================
-   複製星期五清單
+   複製清單
 ========================= */
 
 function copyList(){
+
+  sortItems();
+
 
   var lines=[
     "【星期五預包清單】"
@@ -870,29 +947,8 @@ function copyList(){
 
 
     /*
-      先排序
+      上方明細
     */
-
-    items.sort(function(a,b){
-
-      return (
-        a.name.localeCompare(
-          b.name,
-          "zh-Hant"
-        )
-        ||
-        a.q-b.q
-      );
-
-    });
-
-
-    var currentName="";
-
-    var groupPacks=0;
-
-    var groupTotal=0;
-
 
     for(
       var i=0;
@@ -905,39 +961,6 @@ function copyList(){
       var fri=x.q*3;
 
       var total=fri*x.packs;
-
-
-      /*
-        換藥品時
-        先寫上一個藥品合計
-      */
-
-      if(
-        currentName!=="" &&
-        currentName!==x.name
-      ){
-
-        lines.push(
-          currentName +
-          " 合計｜" +
-          groupPacks +
-          "包｜共 " +
-          groupTotal +
-          " 顆"
-        );
-
-        groupPacks=0;
-
-        groupTotal=0;
-
-      }
-
-
-      currentName=x.name;
-
-      groupPacks+=x.packs;
-
-      groupTotal+=total;
 
 
       lines.push(
@@ -955,22 +978,112 @@ function copyList(){
 
 
     /*
-      最後一個藥品合計
+      下方總整理
     */
 
+    lines.push("");
+
     lines.push(
-      currentName +
-      " 合計｜" +
-      groupPacks +
-      "包｜共 " +
-      groupTotal +
+      "【星期五總整理】"
+    );
+
+
+    var summary=[];
+
+
+    for(
+      var j=0;
+      j<items.length;
+      j++
+    ){
+
+      var item=items[j];
+
+      var friQty=item.q*3;
+
+      var itemTotal=
+        friQty*item.packs;
+
+
+      var found=null;
+
+
+      for(
+        var k=0;
+        k<summary.length;
+        k++
+      ){
+
+        if(
+          same(
+            summary[k].name,
+            item.name
+          )
+        ){
+
+          found=summary[k];
+
+          break;
+
+        }
+
+      }
+
+
+      if(found){
+
+        found.total+=itemTotal;
+
+      }else{
+
+        summary.push({
+
+          name:item.name,
+
+          total:itemTotal
+
+        });
+
+      }
+
+    }
+
+
+    var allTotal=0;
+
+
+    for(
+      var s=0;
+      s<summary.length;
+      s++
+    ){
+
+      lines.push(
+        summary[s].name +
+        "｜共 " +
+        summary[s].total +
+        " 顆"
+      );
+
+
+      allTotal+=summary[s].total;
+
+    }
+
+
+    lines.push("");
+
+    lines.push(
+      "全部藥品合計：" +
+      allTotal +
       " 顆"
     );
 
   }
 
 
-  var text=lines.join("\n");
+  var text=
+    lines.join("\n");
 
 
   /*
@@ -1013,8 +1126,11 @@ function copyList(){
 
 
 /* =========================
-   按鈕事件
+   按鈕
 ========================= */
+
+
+/* 新增 */
 
 document
   .getElementById("addBtn")
@@ -1024,9 +1140,7 @@ document
   );
 
 
-/*
-  ＋ / − 按鈕
-*/
+/* ＋ / − */
 
 document
   .getElementById("tbody")
@@ -1061,10 +1175,7 @@ document
   );
 
 
-/*
-  藥品名稱按 Enter
-  → 跳到用量
-*/
+/* 藥品 Enter */
 
 document
   .getElementById("drug")
@@ -1084,10 +1195,7 @@ document
   );
 
 
-/*
-  用量按 Enter
-  → 直接新增
-*/
+/* 用量 Enter */
 
 document
   .getElementById("thu")
@@ -1105,9 +1213,7 @@ document
   );
 
 
-/*
-  複製
-*/
+/* 複製 */
 
 document
   .getElementById("copyBtn")
@@ -1117,9 +1223,7 @@ document
   );
 
 
-/*
-  清空今天
-*/
+/* 清空 */
 
 document
   .getElementById("clearBtn")
@@ -1145,9 +1249,9 @@ document
   );
 
 
-/*
-  啟動
-*/
+/* =========================
+   啟動
+========================= */
 
 load();
 
