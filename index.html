@@ -253,6 +253,19 @@ td:first-child{
 
 <section class="card">
 
+<div class="duration-setting">
+  <label for="daysSelect">給藥天數</label>
+  <div class="duration-controls">
+    <select id="daysSelect">
+      <option value="3">一般週五｜3 天</option>
+      <option value="4">連假週五｜4 天</option>
+      <option value="custom">自訂天數</option>
+    </select>
+    <input id="customDays" type="number" min="1" max="30" step="1" inputmode="numeric" placeholder="天數" style="display:none">
+  </div>
+  <div class="small" id="durationHint">目前以 3 天計算：星期四用量 × 3。</div>
+</div>
+
 <div class="grid">
 
 <input
@@ -383,8 +396,10 @@ td:first-child{
 ========================= */
 
 var STORAGE="friday_prepack_assistant_2026";
+var MULTIPLIER_STORAGE=STORAGE+"_days";
 
 var items=[];
+var multiplier=3;
 
 
 /* =========================
@@ -408,6 +423,11 @@ function load(){
 
       items=[];
 
+    }
+
+    var savedMultiplier=Number(window.localStorage.getItem(MULTIPLIER_STORAGE));
+    if(Number.isInteger(savedMultiplier) && savedMultiplier>=1 && savedMultiplier<=30){
+      multiplier=savedMultiplier;
     }
 
   }catch(e){
@@ -434,6 +454,43 @@ function save(){
 
   }catch(e){}
 
+}
+
+function saveMultiplier(){
+  try{
+    window.localStorage.setItem(MULTIPLIER_STORAGE,String(multiplier));
+  }catch(e){}
+}
+
+function updateDurationUI(){
+  var select=document.getElementById("daysSelect");
+  var custom=document.getElementById("customDays");
+  var hint=document.getElementById("durationHint");
+  var desc=document.querySelector(".desc");
+  if(!select || !custom || !hint) return;
+
+  if(multiplier===3 || multiplier===4){
+    select.value=String(multiplier);
+    custom.style.display="none";
+  }else{
+    select.value="custom";
+    custom.style.display="block";
+    custom.value=String(multiplier);
+  }
+  hint.textContent="目前以 "+multiplier+" 天計算：星期四用量 × "+multiplier+"。";
+}
+
+function setMultiplier(value){
+  var n=Number(value);
+  if(!Number.isInteger(n) || n<1 || n>30){
+    alert("請輸入 1 至 30 天的整數。");
+    updateDurationUI();
+    return;
+  }
+  multiplier=n;
+  saveMultiplier();
+  updateDurationUI();
+  render();
 }
 
 
@@ -698,7 +755,7 @@ function render(){
 
     var x=items[i];
 
-    var fri=x.q*3;
+    var fri=x.q*multiplier;
 
     var total=fri*x.packs;
 
@@ -823,7 +880,7 @@ function render(){
 
     var item=items[j];
 
-    var friQty=item.q*3;
+    var friQty=item.q*multiplier;
 
     var itemTotal=
       friQty*item.packs;
@@ -933,7 +990,7 @@ function copyList(){
 
 
   var lines=[
-    "【星期五預包清單】"
+    "【星期五預包清單｜"+multiplier+" 天】"
   ];
 
 
@@ -958,7 +1015,7 @@ function copyList(){
 
       var x=items[i];
 
-      var fri=x.q*3;
+      var fri=x.q*multiplier;
 
       var total=fri*x.packs;
 
@@ -999,7 +1056,7 @@ function copyList(){
 
       var item=items[j];
 
-      var friQty=item.q*3;
+      var friQty=item.q*multiplier;
 
       var itemTotal=
         friQty*item.packs;
@@ -1130,6 +1187,28 @@ function copyList(){
 ========================= */
 
 
+/* 給藥天數切換 */
+document.getElementById("daysSelect").addEventListener("change",function(e){
+  if(e.target.value==="custom"){
+    var custom=document.getElementById("customDays");
+    custom.style.display="block";
+    custom.value=(multiplier!==3 && multiplier!==4)?String(multiplier):"";
+    custom.focus();
+  }else{
+    setMultiplier(e.target.value);
+  }
+});
+
+document.getElementById("customDays").addEventListener("change",function(e){
+  setMultiplier(e.target.value);
+});
+document.getElementById("customDays").addEventListener("keydown",function(e){
+  if(e.key==="Enter"){
+    setMultiplier(e.target.value);
+    document.getElementById("drug").focus();
+  }
+});
+
 /* 新增 */
 
 document
@@ -1254,7 +1333,7 @@ document
 ========================= */
 
 load();
-
+updateDurationUI();
 render();
 
 
